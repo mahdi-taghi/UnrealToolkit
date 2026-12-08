@@ -166,7 +166,20 @@ def cmd_test(p, args):
 
 
 def cmd_package(p, args):
-    return build.package(p, args.config, args.out, args.verbose)
+    from uetk import game
+    archive = Path(args.out) if args.out else p.out_dir / "Packaged" / args.config
+    if not args.no_build:
+        code = build.package(p, args.config, str(archive), args.verbose)
+        if code or not args.run:
+            return code
+    elif not args.run:
+        raise ToolkitError("--no-build only makes sense with --run")
+    exe = game.find_exe(p, archive)
+    result = game.run(p, exe, p.out_dir / "package-run", map_path=args.map, execs=args.exec or [], until=args.until,
+                      seconds=args.seconds, shot=not args.no_shot, res=args.res,
+                      extra_args=shlex.split(args.args or ""), timeout=args.timeout)
+    print(_dumps(result) if args.json else game.format_result(result, args.strict))
+    return 1 if game.failed(result, args.strict) else 0
 
 
 def cmd_editor(p, args):
@@ -1242,10 +1255,25 @@ def build_parser():
     s.add_argument("-v", "--verbose", action="store_true")
     s.set_defaults(fn=cmd_test)
 
-    s = sub.add_parser("package", help="BuildCookRun a Win64 game build")
+    s = sub.add_parser("package", help="BuildCookRun a Win64 game build; --run starts it, waits for the map, takes a "
+                                       "screenshot, closes it and checks its log (uetk/game.py)")
     s.add_argument("--config", default="Development")
     s.add_argument("--out", help="archive directory (default Saved/UnrealToolkit/Packaged/<config>)")
     s.add_argument("-v", "--verbose", action="store_true")
+    s.add_argument("--run", action="store_true", help="then run the packaged game once (see the options below)")
+    s.add_argument("--no-build", action="store_true", help="--run the build that's already in the archive")
+    s.add_argument("--map", help="run: the map to open (default: the game's default map)")
+    s.add_argument("--exec", action="append", help="run: console command once the engine is up (repeatable; "
+                                                   "-ExecCmds, so no commas)")
+    s.add_argument("--until", help="run: a regex the game's log must show before it counts as ready (default: the "
+                                   "map in play, 'Bringing World ... up for play')")
+    s.add_argument("--seconds", type=float, default=5.0, help="run: seconds to keep it running once ready (default 5)")
+    s.add_argument("--res", default="1280x720", help="run: window size (default 1280x720)")
+    s.add_argument("--args", help="run: more command-line arguments for the game, e.g. '-dx11 -NoSound'")
+    s.add_argument("--no-shot", action="store_true", help="run: no screenshot")
+    s.add_argument("--strict", action="store_true", help="run: error lines in its log fail the run (exit code 1)")
+    s.add_argument("--timeout", type=float, default=300, help="run: seconds to wait for it to be ready (default 300)")
+    s.add_argument("--json", action="store_true", help="run: the result as JSON")
     s.set_defaults(fn=cmd_package)
 
     s = sub.add_parser("editor", help="start/stop/restart/wait/status of the editor")

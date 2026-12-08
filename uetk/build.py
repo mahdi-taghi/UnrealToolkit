@@ -145,6 +145,59 @@ def run_tests(project, test_filter=None, timeout=1800, verbose=False):
     return 1 if failed else 0
 
 
+_LOG_PROBLEM_RE = re.compile(r"\b(Log\w+): (Error|Warning): (.*)$")
+_UAT_ERROR_RE = re.compile(r"^\s*ERROR: (.*)$")
+_UAT_EXIT_RE = re.compile(r"AutomationTool exiting with ExitCode=(-?\d+) \((\w+)\)")
+
+
+def cook_summary(lines, limit=25):
+    """A BuildCookRun log condensed: {"by_category": {"LogCook": {"Error": n, "Warning": n}}, "errors": [...],
+    "warnings": [...], "uat_errors": [...], "exit": (code, name) or None}. Each message is listed once, errors first,
+    so a few broken assets don't hide behind thousands of lines."""
+    by_category, errors, warnings, uat_errors, exit_ = {}, [], [], [], None
+    for line in lines:
+        m = _LOG_PROBLEM_RE.search(line)
+        if m:
+            category, level, message = m.groups()
+            counts = by_category.setdefault(category, {"Error": 0, "Warning": 0})
+            counts[level] += 1
+            bucket = errors if level == "Error" else warnings
+            text = f"{category}: {message.strip()}"
+            if text not in bucket:
+                bucket.append(text)
+            continue
+        m = _UAT_ERROR_RE.match(line)
+        if m and m.group(1) not in uat_errors:
+            uat_errors.append(m.group(1))
+        m = _UAT_EXIT_RE.search(line)
+        if m:
+            exit_ = (int(m.group(1)), m.group(2))
+    return {"by_category": by_category, "errors": errors[:limit], "more_errors": max(0, len(errors) - limit),
+            "warnings": warnings[:limit], "more_warnings": max(0, len(warnings) - limit),
+            "uat_errors": uat_errors[:limit], "exit": exit_}
+
+
+def format_cook_summary(summary):
+    lines = []
+    if summary["by_category"]:
+        counts = ", ".join(f"{cat} {c['Error']} error(s) {c['Warning']} warning(s)"
+                           for cat, c in sorted(summary["by_category"].items(),
+                                                key=lambda kv: (-kv[1]["Error"], -kv[1]["Warning"])))
+        lines.append("  by category: " + counts)
+    for title, key, more in (("errors", "errors", "more_errors"), ("warnings", "warnings", "more_warnings")):
+        if summary[key]:
+            lines.append(f"  {title} (each once):")
+            lines += ["    " + m[:220] for m in summary[key]]
+            if summary[more]:
+                lines.append(f"    ... {summary[more]} more")
+    if summary["uat_errors"]:
+        lines.append("  AutomationTool:")
+        lines += ["    " + m[:220] for m in summary["uat_errors"]]
+    if summary["exit"] and summary["exit"][0] != 0:
+        lines.append(f"  AutomationTool exit code {summary['exit'][0]} ({summary['exit'][1]})")
+    return lines
+
+
 def package(project, config="Development", out_dir=None, verbose=False):
     """Build, cook, stage, pak and archive a Win64 game build with AutomationTool."""
     out_dir = out_dir or (project.out_dir / "Packaged" / config)
@@ -159,6 +212,7 @@ def package(project, config="Development", out_dir=None, verbose=False):
     print(f"Packaging Win64 {config} -> {out_dir} (long-running) ...", flush=True)
     started = time.time()
     code, lines = _run_streamed(cmdline, log_path, verbose)
-    _print_summary(lines)
+    for line in format_cook_summary(cook_summary(lines)):
+        print(line)
     print(f"{'OK' if code == 0 else 'FAILED'}: exit code {code} in {time.time() - started:.0f}s; full log: {log_path}")
     return code

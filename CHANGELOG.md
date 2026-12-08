@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Packaged builds:** `ue.py package --run` starts the packaged game (the real binary, not the launcher stub), waits
+  until its map is in play or an `--until` line shows in its log, takes a screenshot of its window, closes it as a
+  player would and reports error lines, a crash (with its call stack and crash report) or an early exit; `--no-build`
+  runs the build already archived. `package` now condenses the cook's log: counts per log category, each message
+  once, AutomationTool's exit code by name ([Packaged builds](docs/packaging.md)).
 - **Gameplay tags:** `ue.py tags list|add|rename|remove|usage` lists every tag with the file, line or C++ that defines
   it, and changes them through the running editor (UETKEditor's `UETKTagsLibrary`, so its tag tree stays current) or
   in the ini files when none runs. `rename` leaves redirects; `remove` refuses while the asset registry shows packages

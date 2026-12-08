@@ -464,6 +464,9 @@ f'turned {abs(y1 - y0):.0f} degrees'
     add("package", "package", ["package", "--out", str(out / "package")], timeout=7200,
         check=lambda run: None if list((run.out / "package").rglob(f"{run.name}.exe")) else
         f"no {run.name}.exe under {run.out / 'package'}")
+    add("package", "package --run", ["package", "--run", "--no-build", "--out", str(out / "package"), "--exec",
+                                     "stat fps"],
+        expect=(r"^  ready: [\d.]+ s; closed; exit code 0", r"^  screenshot: .*game\.png$", r"^OK$"), timeout=600)
     return steps
 
 

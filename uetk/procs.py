@@ -167,6 +167,12 @@ def windows_of(pid):
     return found
 
 
+def close_window(hwnd):
+    """Ask a window to close, as its close button does (WM_CLOSE); an Unreal game then exits normally."""
+    _windows_only("Closing a window")
+    _u32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+
+
 def restore_window(hwnd):
     """Un-minimize without stealing focus."""
     _windows_only("Restoring a window")

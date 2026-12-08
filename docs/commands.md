@@ -54,7 +54,7 @@ ue.py [--version] [--project PROJECT] [--instance INSTANCE] COMMAND ...
 - [`genproject`](#genproject): regenerate Visual Studio project files
 - [`livecoding`](#livecoding): Live Coding compile in the running editor (.cpp-only changes)
 - [`test`](#test): run automation tests headless
-- [`package`](#package): BuildCookRun a Win64 game build
+- [`package`](#package): BuildCookRun a Win64 game build; --run starts it, waits for the map, takes a screenshot, closes it and checks its log (uetk/game.py)
 - [`editor`](#editor): start/stop/restart/wait/status of the editor
 - [`kill`](#kill): force-kill every Unreal process of this project
 - [`py`](#py): run Python in the editor (ueh helpers pre-imported); a top-level `yield` makes it a scenario that waits for the game (yield ueh.wait(5) / ueh.until(...))
@@ -154,10 +154,10 @@ ue.py test [filter] [--timeout TIMEOUT] [--verbose]
 
 ### package
 
-BuildCookRun a Win64 game build
+BuildCookRun a Win64 game build; --run starts it, waits for the map, takes a screenshot, closes it and checks its log (uetk/game.py)
 
 ```text
-ue.py package [--config CONFIG] [--out OUT] [--verbose]
+ue.py package [--config CONFIG] [--out OUT] [--verbose] [--run] [--no-build] [--map MAP] [--exec EXEC] [--until UNTIL] [--seconds SECONDS] [--res RES] [--args ARGS] [--no-shot] [--strict] [--timeout TIMEOUT] [--json]
 ```
 
 | Argument | Description |
@@ -165,6 +165,18 @@ ue.py package [--config CONFIG] [--out OUT] [--verbose]
 | `--config` CONFIG | Default: `Development`. |
 | `--out` OUT | archive directory (default Saved/UnrealToolkit/Packaged/&lt;config&gt;) |
 | `-v`, `--verbose` |  |
+| `--run` | then run the packaged game once (see the options below) |
+| `--no-build` | --run the build that's already in the archive |
+| `--map` MAP | run: the map to open (default: the game's default map) |
+| `--exec` EXEC | run: console command once the engine is up (repeatable; -ExecCmds, so no commas) Repeatable. |
+| `--until` UNTIL | run: a regex the game's log must show before it counts as ready (default: the map in play, 'Bringing World ... up for play') |
+| `--seconds` SECONDS | run: seconds to keep it running once ready (default 5) |
+| `--res` RES | run: window size (default 1280x720) |
+| `--args` ARGS | run: more command-line arguments for the game, e.g. '-dx11 -NoSound' |
+| `--no-shot` | run: no screenshot |
+| `--strict` | run: error lines in its log fail the run (exit code 1) |
+| `--timeout` TIMEOUT | run: seconds to wait for it to be ready (default 300) |
+| `--json` | run: the result as JSON |
 
 ### editor
 

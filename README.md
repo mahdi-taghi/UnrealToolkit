@@ -68,7 +68,8 @@ with the editor's rights (your files, network, project). It's meant for your own
 | Edit Blueprint graphs (nodes, wires, literals, variables, functions) | `bpedit` in `ue.py py`; `ue.py bp graph PATH` (nodes with ids), `ue.py bp compile PATH` ([Editing Blueprints](docs/editing-blueprints.md)) |
 | Read every Blueprint as text (reviews) | `ue.py bpdump [/Game/Sub/Folder ...]` → `Saved/UnrealToolkit/bpdump/txt/` ([Reviewing Blueprints](docs/reviewing-blueprints.md)) |
 | Save dirty assets | `ue.py save [paths...]` |
-| Regenerate VS solution / package | `ue.py genproject`, `ue.py package --config Shipping` (Shipping skips the ~200 MB `.pdb`: `-nodebuginfo`) |
+| Regenerate VS solution / package | `ue.py genproject`, `ue.py package --config Shipping` (Shipping skips the ~200 MB `.pdb`: `-nodebuginfo`); cook errors are summarized ([Packaged builds](docs/packaging.md)) |
+| Run the packaged game once: ready, screenshot, log errors, crash | `ue.py package --run` (after building), `package --run --no-build --map /Game/M --exec "stat fps" --strict` ([Packaged builds](docs/packaging.md)) |
 | New C++ project from an engine template, no editor UI | `python scripts/new_from_template.py <engine_root> TP_FirstPerson <dest> <Name> 5.8` (follows the template's `TemplateDefs.ini`: renames, content packs, class redirects). Then set the renderer settings before the first editor launch |
 | Frame times / A-B a change | `ue.py perf run base`, `perf run b --exec "r.ShadowQuality 0"`, `perf compare base b` ([Performance runs](docs/performance.md)) |
 | How heavy each place in a map is, in a standalone game: frame times, the GPU passes, a screenshot per view | `ue.py perf tour base --map /Game/Maps/Main --views views.json`, `perf compare base b` ([Tours](docs/performance.md#tours-a-standalone-game-view-by-view)) |
@@ -146,6 +147,7 @@ One page per feature, each ending with what it was checked on and what tripped u
 - [Validating the project](docs/validation.md)
 - [Project settings](docs/config.md)
 - [Gameplay tags](docs/tags.md)
+- [Packaged builds](docs/packaging.md)
 - [VFX (Niagara)](docs/vfx.md)
 - [Multiplayer sessions](docs/multiplayer.md)
 - [Performance runs](docs/performance.md)

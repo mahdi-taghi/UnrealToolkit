@@ -9,7 +9,7 @@ holds small tasks that don't (tests of the engine-free code, CI, packaging, docs
 The open ones each have an issue: comment there to take one, so nobody else starts it
 ([CONTRIBUTING.md](CONTRIBUTING.md#finding-something-to-work-on)).
 
-**Next up.** With Unreal Engine: packaged builds (`ue.py package --run`, section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
+**Next up.** With Unreal Engine: animation (section 2). Without it: N10, N11 and N23 to N30, left for new contributors.
 
 **How new features should work** (the same way `vfx` and `bpedit` already do):
 - An `editor/` Python helper, plus a `ue.py` command when it's useful from the shell.
@@ -149,10 +149,11 @@ and restricted tag files; moving tags between sources.
 
 ### [ ] Packaged builds: `ue.py package --run`
 A packaged game has no Python, so the bridge can't reach it.
-- Launch the build, run console commands (`-ExecCmds`), wait for log markers, check the log for errors, take a
-  screenshot, quit.
-- Cook errors summarized.
-- Platforms beyond Win64 (Linux, Android) in `package`.
+- [x] Launch the build, run console commands (`-ExecCmds`), wait for log markers, check the log for errors, take a
+  screenshot, quit. Done 2026-12-09: `ue.py package --run` / `uetk/game.py` ([docs](docs/packaging.md)), checked on
+  5.8.3 with a Development build (ready, screenshot, a timeout, a crash). Untried: Shipping and Test builds.
+- [x] Cook errors summarized. Done 2026-12-09 (`build.cook_summary`); checked only on a clean cook so far.
+- [ ] Platforms beyond Win64 (Linux, Android) in `package`.
 
 ### [ ] Animation
 - `bpdump`: anim graphs as text: state machines with states, transitions and their rules, blend spaces, slots, linked
@@ -195,9 +196,9 @@ The parts that don't need an engine are in section 4.
 - [x] **`scripts/selftest.py`.** Done 2026-11-28 on UE 5.8: 132 steps over every `ue.py` command (setup, headless,
   a windowed editor, PIE, close, `ue.py net`) passed in one run from a fresh First Person project, in about 6 minutes
   with a warm derived data cache. It found level Blueprint export working (the template has an empty one) and
-  exercises `validate --fix-redirectors` on a real redirector. Still open: the `--package` stage hasn't completed a
-  run yet (the one attempt was stopped for memory, not by a failure); runs on 5.6 and 5.7 (VFX previews there are
-  untried), deferred while 5.8 is the focus.
+  exercises `validate --fix-redirectors` on a real redirector. The `--package` stage passed on 2026-12-09 (package
+  in 2.2 min, then `package --run`). Still open: runs on 5.6 and 5.7 (VFX previews there are untried), deferred
+  while 5.8 is the focus.
 - [x] **Sample files for the engine-free tests** ([#19](https://github.com/zeagleee/UnrealToolkit/issues/19)). Done
   2026-11-28 on UE 5.8.3, in `tests/fixtures/` (its README says how each was made): a CSV profiler capture from the
   self-test's PIE stage, and a `bpdump` export of Blueprints the toolkit makes itself rather than Epic's template
