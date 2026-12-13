@@ -71,6 +71,12 @@ checked at the time; versions and dates are given where they matter.
   saved: Lumen GI and reflections plus hardware ray tracing 1.4–2.3 ms; virtual shadow maps → cascaded 0.2–2.0
   (outdoors); six shadowed point lights 1.1; volumetric clouds plus the sky light's real-time capture 1.1–1.6 (the clouds
   also render into the capture); TSR from 75% about 1.0. Everything removed: 5 ms.
+- **A moving sun needs a sky light that follows it** (5.8, without Lumen): the shade is lit only by the sky light, and
+  a Movable sky light with real-time capture off takes one picture of the sky when the level starts. A day-night cycle
+  that starts at dawn then lights noon's shade with a dawn sky (nearly black). `RecaptureSky()` renders the whole scene
+  six times, about 16 ms in PIE: a hitch per call. The real-time capture renders only the sky (atmosphere, sky
+  materials, clouds), a few cube faces a frame: `CaptureConvolveSkyEnvMap` measured 0.05 ms of GPU without volumetric
+  clouds (`SetRealTimeCapture(true)` at runtime works on a Movable sky light). Its expensive part is volumetric clouds.
 - **Epic anti-aliasing keeps TSR's history at 200%** (`r.TSR.History.ScreenPercentage`): about 1.3 ms of 9.3 at a real
   1080p on an RTX 4060.
 - **`r.RayTracing=True` in `DefaultEngine.ini`** builds ray-tracing data even with it off at runtime (scene updates,
@@ -414,6 +420,9 @@ Seen on 5.6 (2026-10 to 2026-11):
   PIE the client far away never played the host's sound. To check what plays, `log LogAudio VeryVerbose` logs each
   started sound ("New ActiveSound"); turn it on before starting PIE, or sounds started at BeginPlay (ambience) are
   missed. With no PIE world, `execute_console_command(None, "log ...")` works.
+  But not every command: `execute_console_command(None, "NetEmulation.Off")` with no PIE world asserts
+  ("WorldContext requested with invalid context object", `UnrealEngine.cpp`) and takes the editor down. Turn net
+  emulation off on the PIE worlds before stopping PIE, or pass the editor world.
 - **A box-shaped attenuation starts its sound even from far away** (the first range check is a loose sphere around the
   box), at zero volume: one silent voice per box. Fine for a few ambience zones.
 - **Menus built in C++ get their sounds from the button style:** `FButtonStyle::SetHoveredSound` / `SetPressedSound`

@@ -220,6 +220,7 @@ again after a toolkit update: a `.cpp`-only change can go in with `ue.py livecod
 - **Reimporting a skeletal mesh whose rest pose changed:** the skeleton keeps its old reference pose unless the FBX import names it (`FbxImportUI.skeleton = <existing skeleton>`) and sets `skeletal_mesh_import_data.update_skeleton_reference_pose = True`. Even then the importer only marks the skeleton dirty (`FbxSkeletalMeshImport.cpp`, `UpdateReferencePoseFromMesh`), so a headless run loses the change: save it with `EditorAssetLibrary.save_loaded_asset(skeleton, only_if_is_dirty=False)` after the import. Check with `AnimPoseExtensions.get_ref_bone_pose(get_reference_pose(skeleton), bone, WORLD)` (2026-11-29).
 - **Screenshots of a spot in the level:** `ueh.set_camera` moves the camera, but an unfocused editor doesn't redraw, so `ue.py screenshot` shows the old view. `editor_set_viewport_realtime(True)` also logs a handled ensure.
   Use `ue.py render view --at x,y,z --look x,y,z` instead ([Offscreen renders](docs/renders.md)); it meters dark interiors to mid-gray, so the temporary light and hand-set exposure the old recipe needed aren't.
+- **Comparing the open level with its saved file:** don't copy the `.umap` into `Content/` and `load_asset` it. The copy loads as a second world, can't be deleted afterwards (`delete_asset` fails, "ForceDeleteObject failed", and the file stays locked until the editor exits), and it shows as an unsaved package on exit. Instead keep a backup of what you will compare (e.g. a landscape's heights as `.r16` before a scripted change, actor transforms as JSON) and diff the open level against that.
 - **`ueh` defines its own `set()` helper,** which hides Python's built-in `set` inside `ueh.py`. Use a dict there.
 - **Struct arrays come back as copies** (e.g. a static mesh's `static_materials`). Change element `i`, write it back with `arr[i] = s`, then `set_editor_property` the whole array. `for s in arr: s.set_editor_property(...)` silently does nothing.
 - **A texture with `srgb` off** needs `SAMPLERTYPE_LINEAR_COLOR` on its texture-sample expression. Otherwise the material fails to compile and falls back to the default material.
@@ -261,6 +262,8 @@ again after a toolkit update: a `.cpp`-only change can go in with `ue.py livecod
   - Native (C++) components: set them on the CDO's component (`cdo.get_editor_property('Name').set_editor_property(...)`), then compile and save.
 - **Not exposed to Python:**
   - `SubsystemBlueprintLibrary`: iterate `unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem)` instead.
+    For your own game-instance subsystem, give it a static `UFUNCTION(BlueprintPure, meta=(WorldContext=...))` getter
+    (don't name it like an existing member function: UHT refuses the clash).
   - `GameplayStatics.begin_deferred_actor_spawn_from_class`: `ueh.spawn(..., world='game')` spawns into PIE through the
     plugin instead ([Spawning into the running game](docs/spawning.md)).
   - Some settings only take their C++ name: `set_editor_property('PlayNumberOfClients', 2)` on `Default__LevelEditorPlaySettings` works, the snake_case name fails.
