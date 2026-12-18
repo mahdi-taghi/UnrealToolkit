@@ -11,6 +11,7 @@
   it, and changes them through the running editor (UETKEditor's `UETKTagsLibrary`, so its tag tree stays current) or
   in the ini files when none runs. `rename` leaves redirects; `remove` refuses while the asset registry shows packages
   that reference the tag, checking headless if no editor runs ([Gameplay tags](docs/tags.md)).
+- **Tests:** Cover CSV profiler headers, frame statistics, warnings and comparisons without an engine (N10).
 - **Project settings:** `ue.py config get|set|unset|list` reads the ini files the way the engine combines them (every
   layer from `Base.ini` to the Saved file, and the `+ - . !` array commands) and prints which file set a value. Console
   variables are listed by priority, from scalability to the engine's `ConsoleVariables.ini`. `set` writes the right
