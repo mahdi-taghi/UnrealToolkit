@@ -24,6 +24,7 @@
   editor sharing the frame), visits fixed views and records each one's frame times, CSV profiler medians, ProfileGPU
   pass tree and a screenshot; `perf compare` of two tours prints per-view deltas and the GPU passes that moved most
   ([Tours](docs/performance.md#tours-a-standalone-game-view-by-view), #27).
+- **Tests:** Compare Blueprint, widget and data asset reports with the UE 5.8 export and check T3D parsing (N11).
 - **Traces:** `ue.py trace run|start|stop|summarize|list|open` records an Unreal Insights trace of the editor, PIE or
   a `ue.py net` game process and summarizes it without opening Insights: frame times and waiting per thread (game,
   render, GPU), the timers with the most exclusive time, and where the time went in the slowest game frames
