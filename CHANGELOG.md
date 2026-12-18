@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **CI:** Run the engine-free checks on macOS and Python 3.14 as well as the existing platforms and versions (N26).
+
 - **Packaged builds:** `ue.py package --run` starts the packaged game (the real binary, not the launcher stub), waits
   until its map is in play or an `--until` line shows in its log, takes a screenshot of its window, closes it as a
   player would and reports error lines, a crash (with its call stack and crash report) or an early exit; `--no-build`
