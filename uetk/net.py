@@ -188,7 +188,8 @@ def merged_log(project, grep=None, errors=False, tail=200):
     merged = []
     for name, inst in session["instances"].items():
         try:
-            text = open(inst["log"], encoding="utf-8", errors="replace").read()
+            with open(inst["log"], encoding="utf-8", errors="replace") as log:
+                text = log.read()
         except OSError:
             continue
         last = ""

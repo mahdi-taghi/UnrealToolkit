@@ -20,6 +20,7 @@
 - **Diversion merge tool:** `scripts/dv_merge_tool.py` for `dv update --conflict_resolution merge-tool`: `git merge-file`
   with line endings normalised (CRLF against LF no longer conflicts as a whole), conflicts where both sides only added
   `#include` lines resolved by keeping both, anything else left with its markers ([Source control](docs/source-control.md)).
+- **Tests:** Check default maps, saved sessions and merged logs. Close each log after reading it (N24).
 - **Performance tours:** `ue.py perf tour [LABEL] --map M --views views.json` starts the game standalone (`-game`, no
   editor sharing the frame), visits fixed views and records each one's frame times, CSV profiler medians, ProfileGPU
   pass tree and a screenshot; `perf compare` of two tours prints per-view deltas and the GPU passes that moved most
