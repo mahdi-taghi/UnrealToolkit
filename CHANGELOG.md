@@ -31,6 +31,7 @@
 - **Memory reports:** `ue.py mem run|summarize|compare|list` takes a `memreport -full` of the editor, PIE or a game
   process and summarizes it: process and system memory, UObjects by class, GPU resources by name and the largest,
   textures (by group, the largest, the uncompressed ones) and meshes ([Memory](docs/performance.md#memory-what-takes-it)).
+- **Tests:** Cover build summaries, automation test discovery and bundled .NET selection without an engine (N23).
 - **Self-test:** `python scripts/selftest.py` makes a project from an engine template and runs every `ue.py` command
   against it (headless, in a windowed editor, in PIE, in a `ue.py net` session), checking exit codes, output and the
   files each step writes. A text and JSON report per run; `--stages`, `--list`, `--package`, `--fresh`.
